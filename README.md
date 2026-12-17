@@ -16,21 +16,16 @@ The full plan is in the project spec.
 
 ## Build
 
-Requires JDK 25 and Gradle. Until the Gradle wrapper is added:
+Requires JDK 25. The Gradle wrapper downloads the right Gradle version itself:
 
 ```bash
-gradle build
-```
-
-To add the wrapper once (then commit `gradlew`, `gradlew.bat` and `gradle/wrapper/`):
-
-```bash
-gradle wrapper --gradle-version 9.2.1
+./gradlew build        # Linux and macOS
+gradlew.bat build      # Windows
 ```
 
 ## Licence
 
-Not chosen yet. Until a licence file is added, all rights are reserved by the author.
+[MIT](LICENSE)
 
 ## Clean-room note
 
