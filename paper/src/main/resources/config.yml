@@ -17,6 +17,9 @@ cleanup:
   excluded-types: []
   # Dropped items younger than this are kept.
   item-min-age-seconds: 300
+  # Animals are only removed from chunks holding more than this many, and only the excess.
+  # Farms below the limit are left alone. 0 removes every eligible animal.
+  passive-chunk-limit: 30
   # Most milliseconds one tick may spend removing entities (1-50).
   tick-budget-ms: 5
 

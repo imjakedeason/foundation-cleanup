@@ -19,6 +19,7 @@ import java.util.Set;
  * @param excludedTypes     namespaced entity types that are never removed
  * @param itemMinAgeSeconds dropped items younger than this are kept
  * @param tickBudgetMillis  most time one tick may spend removing entities
+ * @param passiveChunkLimit animals are only removed from chunks holding more than this many; 0 means no limit
  */
 public record CleanupSettings(
         boolean enabled,
@@ -28,7 +29,8 @@ public record CleanupSettings(
         Set<EntityCategory> categories,
         Set<String> excludedTypes,
         int itemMinAgeSeconds,
-        int tickBudgetMillis) {
+        int tickBudgetMillis,
+        int passiveChunkLimit) {
 
     public static final int TICKS_PER_SECOND = 20;
 
@@ -55,7 +57,7 @@ public record CleanupSettings(
     }
 
     public CleanupConfig toCleanupConfig(ProtectionRules protection) {
-        return new CleanupConfig(categories, excludedTypes, itemMinAgeSeconds * TICKS_PER_SECOND, protection);
+        return new CleanupConfig(categories, excludedTypes, itemMinAgeSeconds * TICKS_PER_SECOND, protection, passiveChunkLimit);
     }
 
     public long tickBudgetNanos() {

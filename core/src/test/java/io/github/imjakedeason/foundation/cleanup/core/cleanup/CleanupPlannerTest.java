@@ -80,7 +80,7 @@ class CleanupPlannerTest {
     @Test
     void protectedEntitiesAreKeptWithReasonCounts() {
         CleanupConfig config = CleanupConfig.defaults()
-                .withCategories(Set.of(EntityCategory.PASSIVE));
+                .withCategories(Set.of(EntityCategory.PASSIVE)).withPassiveChunkLimit(0);
         EntitySnapshot pet = mob("minecraft:wolf", EntityCategory.PASSIVE,
                 new Traits(false, true, false, false, false, false));
         EntitySnapshot named = mob("minecraft:cow", EntityCategory.PASSIVE,
@@ -133,5 +133,72 @@ class CleanupPlannerTest {
         assertEquals(Map.of("minecraft:item", 3), both.removalsByType());
         assertEquals(1, both.tooYoung());
         assertEquals(3, both.idsToRemove().size());
+    }
+
+    private static EntitySnapshot animal(int chunkX, int age) {
+        return new EntitySnapshot(UUID.randomUUID(), "minecraft:cow", EntityCategory.PASSIVE, "world",
+                chunkX, 0, age, Traits.NONE);
+    }
+
+    private static CleanupConfig animalsWithLimit(int limit) {
+        return CleanupConfig.defaults().withCategories(Set.of(EntityCategory.PASSIVE)).withPassiveChunkLimit(limit);
+    }
+
+    @Test
+    void animalsInAChunkWithinTheLimitAreKept() {
+        List<EntitySnapshot> herd = List.of(animal(0, 1), animal(0, 2), animal(0, 3));
+
+        CleanupPlan plan = CleanupPlanner.plan(herd, animalsWithLimit(3));
+
+        assertTrue(plan.isEmpty());
+        assertEquals(3, plan.withinLimit());
+    }
+
+    @Test
+    void onlyTheExcessIsRemovedOldestFirst() {
+        EntitySnapshot oldest = animal(0, 500);
+        EntitySnapshot older = animal(0, 400);
+        EntitySnapshot young1 = animal(0, 10);
+        EntitySnapshot young2 = animal(0, 20);
+
+        CleanupPlan plan = CleanupPlanner.plan(List.of(young1, oldest, young2, older), animalsWithLimit(2));
+
+        assertEquals(Set.copyOf(List.of(oldest, older)), Set.copyOf(plan.toRemove()));
+        assertEquals(2, plan.withinLimit());
+    }
+
+    @Test
+    void eachChunkIsJudgedOnItsOwn() {
+        List<EntitySnapshot> crowded = List.of(animal(0, 1), animal(0, 2), animal(0, 3));
+        EntitySnapshot lonely = animal(5, 1);
+        List<EntitySnapshot> all = new java.util.ArrayList<>(crowded);
+        all.add(lonely);
+
+        CleanupPlan plan = CleanupPlanner.plan(all, animalsWithLimit(2));
+
+        assertEquals(1, plan.toRemove().size());
+        assertTrue(!plan.toRemove().contains(lonely));
+    }
+
+    @Test
+    void protectedAnimalsStillCountTowardsTheChunk() {
+        EntitySnapshot pet = new EntitySnapshot(UUID.randomUUID(), "minecraft:wolf", EntityCategory.PASSIVE, "world",
+                0, 0, 100, new Traits(false, true, false, false, false, false));
+        EntitySnapshot cow1 = animal(0, 1);
+        EntitySnapshot cow2 = animal(0, 2);
+
+        CleanupPlan plan = CleanupPlanner.plan(List.of(pet, cow1, cow2), animalsWithLimit(2));
+
+        assertEquals(1, plan.toRemove().size());
+        assertEquals(1, plan.withinLimit());
+        assertEquals(1, plan.totalProtected());
+    }
+
+    @Test
+    void limitZeroRemovesEveryEligibleAnimal() {
+        CleanupPlan plan = CleanupPlanner.plan(List.of(animal(0, 1), animal(0, 2)), animalsWithLimit(0));
+
+        assertEquals(2, plan.toRemove().size());
+        assertEquals(0, plan.withinLimit());
     }
 }

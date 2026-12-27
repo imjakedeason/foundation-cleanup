@@ -19,17 +19,24 @@ import java.util.UUID;
  * @param tooYoung          matching items kept because they are younger than the minimum age
  * @param excludedByType    matching entities kept because their type is excluded
  * @param notSelected       entities ignored because their category was not selected
+ * @param withinLimit       passive animals kept because their chunk is within the per-chunk limit
  */
 public record CleanupPlan(
         List<EntitySnapshot> toRemove,
         Map<ProtectionReason, Integer> protectedCounts,
         int tooYoung,
         int excludedByType,
-        int notSelected) {
+        int notSelected,
+        int withinLimit) {
 
     public CleanupPlan {
         toRemove = List.copyOf(toRemove);
         protectedCounts = Map.copyOf(protectedCounts);
+    }
+
+    public CleanupPlan(List<EntitySnapshot> toRemove, Map<ProtectionReason, Integer> protectedCounts,
+                       int tooYoung, int excludedByType, int notSelected) {
+        this(toRemove, protectedCounts, tooYoung, excludedByType, notSelected, 0);
     }
 
     public List<UUID> idsToRemove() {
@@ -60,13 +67,15 @@ public record CleanupPlan(
         int young = 0;
         int excluded = 0;
         int ignored = 0;
+        int limited = 0;
         for (CleanupPlan p : plans) {
             removals.addAll(p.toRemove());
             p.protectedCounts().forEach((reason, n) -> protectedTotals.merge(reason, n, Integer::sum));
             young += p.tooYoung();
             excluded += p.excludedByType();
             ignored += p.notSelected();
+            limited += p.withinLimit();
         }
-        return new CleanupPlan(removals, protectedTotals, young, excluded, ignored);
+        return new CleanupPlan(removals, protectedTotals, young, excluded, ignored, limited);
     }
 }

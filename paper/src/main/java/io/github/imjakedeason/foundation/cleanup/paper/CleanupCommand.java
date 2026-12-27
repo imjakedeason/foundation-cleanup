@@ -27,7 +27,7 @@ final class CleanupCommand implements TabExecutor {
 
     private static final List<String> SUBCOMMANDS =
             List.of("help", "run", "preview", "status", "tps", "monitor", "reload", "version");
-    private static final List<String> CATEGORY_WORDS = List.of("items", "xp", "mobs", "all");
+    private static final List<String> CATEGORY_WORDS = List.of("items", "xp", "mobs", "animals", "all");
 
     private final FoundationCleanupPlugin plugin;
 
@@ -75,16 +75,10 @@ final class CleanupCommand implements TabExecutor {
 
     private void help(CommandSender sender) {
         plugin.send(sender, Message.HELP_HEADER);
-        Map<String, Message> lines = new java.util.LinkedHashMap<>();
-        lines.put("run [items|xp|mobs|all]", Message.HELP_RUN);
-        lines.put("preview [items|xp|mobs|all]", Message.HELP_PREVIEW);
-        lines.put("status", Message.HELP_STATUS);
-        lines.put("tps", Message.HELP_TPS);
-        lines.put("monitor", Message.HELP_MONITOR);
-        lines.put("reload", Message.HELP_RELOAD);
-        lines.put("version", Message.HELP_VERSION);
-        lines.forEach((name, description) -> plugin.send(sender, Message.HELP_LINE,
-                "command", name, "description", plugin.messages().raw(description)));
+        for (String usage : List.of("run [items|xp|mobs|animals|all]", "preview [items|xp|mobs|animals|all]",
+                "status", "tps", "monitor", "reload", "version")) {
+            plugin.send(sender, Message.HELP_LINE, "command", usage);
+        }
     }
 
     private void run(CommandSender sender, String word) {
@@ -146,6 +140,9 @@ final class CleanupCommand implements TabExecutor {
         }
         if (plan.tooYoung() > 0) {
             plugin.send(sender, Message.PREVIEW_YOUNG, "count", plan.tooYoung());
+        }
+        if (plan.withinLimit() > 0) {
+            plugin.send(sender, Message.PREVIEW_WITHIN_LIMIT, "count", plan.withinLimit());
         }
         if (plan.excludedByType() > 0) {
             plugin.send(sender, Message.PREVIEW_EXCLUDED, "count", plan.excludedByType());
@@ -222,7 +219,9 @@ final class CleanupCommand implements TabExecutor {
             case "xp":
                 return Optional.of(EnumSet.of(EntityCategory.XP_ORB));
             case "mobs":
-                return Optional.of(EnumSet.of(EntityCategory.HOSTILE, EntityCategory.PASSIVE, EntityCategory.OTHER));
+                return Optional.of(EnumSet.of(EntityCategory.HOSTILE));
+            case "animals":
+                return Optional.of(EnumSet.of(EntityCategory.PASSIVE));
             case "all":
                 return Optional.of(EnumSet.allOf(EntityCategory.class));
             default:

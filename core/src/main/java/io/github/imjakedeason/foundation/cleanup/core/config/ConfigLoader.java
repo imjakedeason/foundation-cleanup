@@ -1,5 +1,6 @@
 package io.github.imjakedeason.foundation.cleanup.core.config;
 
+import io.github.imjakedeason.foundation.cleanup.core.cleanup.CleanupConfig;
 import io.github.imjakedeason.foundation.cleanup.core.cleanup.ProtectionRules;
 import io.github.imjakedeason.foundation.cleanup.core.entity.EntityCategory;
 import io.github.imjakedeason.foundation.cleanup.core.monitoring.HealthThresholds;
@@ -62,7 +63,8 @@ public final class ConfigLoader {
                 readCategories(r),
                 readTypes(r),
                 r.integer("item-min-age-seconds", 300, 0, 86_400),
-                r.integer("tick-budget-ms", 5, 1, 50));
+                r.integer("tick-budget-ms", 5, 1, 50),
+                r.integer("passive-chunk-limit", CleanupConfig.DEFAULT_PASSIVE_CHUNK_LIMIT, 0, 1000));
     }
 
     private static Set<EntityCategory> readCategories(ConfigReader r) {

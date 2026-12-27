@@ -29,6 +29,7 @@ class ConfigLoaderTest {
         assertEquals(List.of(30, 10), c.cleanup().warningSeconds());
         assertEquals(Set.of(EntityCategory.ITEM), c.cleanup().categories());
         assertEquals(5, c.cleanup().tickBudgetMillis());
+        assertEquals(30, c.cleanup().passiveChunkLimit());
         assertEquals(600, c.protection().playerDropGraceTicks());
         assertTrue(c.diagnosticsEnabled());
         assertEquals(60, c.monitoring().historyMinutes());

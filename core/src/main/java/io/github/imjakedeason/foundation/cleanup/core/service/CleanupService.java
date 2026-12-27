@@ -131,7 +131,7 @@ public final class CleanupService {
     private List<WorldPlan> start(CleanupConfig cleanupConfig, boolean dryRun) {
         List<WorldPlan> plans = plan(cleanupConfig);
         CleanupPlan total = CleanupPlan.combine(plans.stream().map(WorldPlan::plan).toList());
-        int kept = total.totalProtected() + total.tooYoung() + total.excludedByType();
+        int kept = total.totalProtected() + total.tooYoung() + total.excludedByType() + total.withinLimit();
 
         if (dryRun) {
             last = new SweepSummary(total.toRemove().size(), kept, true);
