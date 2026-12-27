@@ -21,6 +21,21 @@ public enum Message {
     PREVIEW_REMOVE("preview.remove", "Would remove {count} x {type}", "count", "type"),
     PREVIEW_KEPT("preview.kept", "Kept {count}: {reason}", "count", "reason"),
     PREVIEW_NOTHING("preview.nothing", "Nothing would be removed."),
+    PREVIEW_YOUNG("preview.too-young", "Kept {count}: items are still too new", "count"),
+    PREVIEW_EXCLUDED("preview.excluded", "Kept {count}: type is on the exclusion list", "count"),
+
+    RUN_STARTED("run.started", "Cleanup started: {count} entities selected.", "count"),
+    RUN_BUSY("run.busy", "A cleanup is already running."),
+
+    HELP_HEADER("help.header", "Foundation: Cleanup commands:"),
+    HELP_LINE("help.line", "/cleanup {command} - {description}", "command", "description"),
+    HELP_RUN("help.run", "remove entities now (items, xp, mobs or all)"),
+    HELP_PREVIEW("help.preview", "show what a cleanup would remove"),
+    HELP_STATUS("help.status", "time to the next cleanup and the last result"),
+    HELP_TPS("help.tps", "current TPS and MSPT"),
+    HELP_MONITOR("help.monitor", "server health rating"),
+    HELP_RELOAD("help.reload", "reload config.yml and messages.yml"),
+    HELP_VERSION("help.version", "show the plugin version"),
 
     STATUS_NEXT("status.next", "Next cleanup in {seconds} seconds.", "seconds"),
     STATUS_LAST("status.last", "Last cleanup removed {removed} and kept {kept}.", "removed", "kept"),

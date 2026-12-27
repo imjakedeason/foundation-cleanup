@@ -1,0 +1,31 @@
+name: FoundationCleanup
+version: ${version}
+main: io.github.imjakedeason.foundation.cleanup.paper.FoundationCleanupPlugin
+api-version: '26.3'
+author: imjakedeason
+description: 'Removes lag sources from your server: scheduled cleanup and performance monitoring.'
+
+commands:
+  cleanup:
+    description: 'Foundation: Cleanup commands'
+    usage: /cleanup help
+
+permissions:
+  foundation.cleanup.help:
+    description: See the command list
+    default: true
+  foundation.cleanup.version:
+    description: See the plugin version
+    default: true
+  foundation.cleanup.run:
+    description: Run a cleanup now
+  foundation.cleanup.preview:
+    description: Preview what a cleanup would remove
+  foundation.cleanup.status:
+    description: See cleanup timing and the last result
+  foundation.cleanup.tps:
+    description: See current TPS and MSPT
+  foundation.cleanup.monitor:
+    description: See server health and receive performance alerts
+  foundation.cleanup.reload:
+    description: Reload the configuration

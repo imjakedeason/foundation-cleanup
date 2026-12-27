@@ -1,4 +1,5 @@
 rootProject.name = "foundation-cleanup"
 
 include("core")
-// Added in later phases: include("paper"), include("fabric")
+include("paper")
+// Added in a later phase: include("fabric")

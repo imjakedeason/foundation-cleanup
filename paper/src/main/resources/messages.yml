@@ -1,0 +1,69 @@
+# Foundation: Cleanup messages.
+# Placeholders such as {count} are filled in by the plugin. Texts may use MiniMessage tags like <gray>.
+# Remove a line to use the built-in English text. Unknown keys and placeholders are reported in the console.
+
+prefix: '<gray>[Cleanup]</gray> '
+sweep:
+  warning: 'Cleanup in {seconds} seconds. Pick up anything you want to keep.'
+  done: 'Cleanup removed {count} entities.'
+  nothing: 'Cleanup found nothing to remove.'
+  dry-run: 'Dry run: {count} entities would be removed.'
+preview:
+  header: 'Cleanup preview for {world}:'
+  remove: 'Would remove {count} x {type}'
+  kept: 'Kept {count}: {reason}'
+  nothing: 'Nothing would be removed.'
+  too-young: 'Kept {count}: items are still too new'
+  excluded: 'Kept {count}: type is on the exclusion list'
+run:
+  started: 'Cleanup started: {count} entities selected.'
+  busy: 'A cleanup is already running.'
+help:
+  header: 'Foundation: Cleanup commands:'
+  line: '/cleanup {command} - {description}'
+  run: 'remove entities now (items, xp, mobs or all)'
+  preview: 'show what a cleanup would remove'
+  status: 'time to the next cleanup and the last result'
+  tps: 'current TPS and MSPT'
+  monitor: 'server health rating'
+  reload: 'reload config.yml and messages.yml'
+  version: 'show the plugin version'
+status:
+  next: 'Next cleanup in {seconds} seconds.'
+  last: 'Last cleanup removed {removed} and kept {kept}.'
+  none-yet: 'No cleanup has run since the server started.'
+  disabled: 'Scheduled cleanup is disabled.'
+tps:
+  line: 'TPS {tps}, MSPT {mspt}.'
+monitor:
+  health: 'Server health: {health} (decided by {driver}).'
+  collecting: 'Still collecting data. Try again in a minute.'
+  disabled: 'Monitoring is disabled.'
+alert:
+  worse: 'Server performance is now {health}.'
+  recovered: 'Server performance has recovered.'
+reload:
+  done: 'Configuration reloaded.'
+  issues: 'Configuration reloaded with {count} problems. See the console.'
+version:
+  line: 'Foundation: Cleanup {version} on {platform}.'
+error:
+  no-permission: 'You do not have permission to do that.'
+  usage: 'Usage: {usage}'
+  unknown-category: 'Unknown category: {name}'
+  unknown-world: 'Unknown world: {name}'
+health:
+  healthy: 'healthy'
+  degraded: 'degraded'
+  critical: 'critical'
+driver:
+  average-mspt: 'average tick time'
+  p95-mspt: 'the slowest 5% of ticks'
+  none: 'all measures normal'
+reason:
+  player-drop-grace: 'recently dropped by a player'
+  named: 'has a custom name'
+  tamed: 'is a tamed pet'
+  leashed: 'is on a leash'
+  has-passengers: 'is carrying a passenger'
+  carries-items: 'is holding items'
