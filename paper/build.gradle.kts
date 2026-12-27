@@ -30,6 +30,8 @@ tasks.processResources {
 tasks.jar {
     archiveBaseName = "foundation-cleanup-paper"
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    // The lazy closure below hides which tasks produce core's jar, so declare it.
+    dependsOn(configurations.runtimeClasspath)
     from({
         configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) }
     })
