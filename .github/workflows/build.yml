@@ -20,3 +20,10 @@ jobs:
 
       - name: Build and test
         run: gradle --no-daemon build
+
+      - name: Upload Paper plugin jar
+        uses: actions/upload-artifact@v5
+        with:
+          name: foundation-cleanup-paper
+          path: paper/build/libs/foundation-cleanup-paper-*.jar
+          if-no-files-found: error
