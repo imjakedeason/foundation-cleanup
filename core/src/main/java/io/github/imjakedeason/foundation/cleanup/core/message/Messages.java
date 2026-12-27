@@ -21,6 +21,16 @@ public final class Messages {
     /** The messages and every problem found while reading the file. */
     public record LoadResult(Messages messages, List<ConfigIssue> issues) { }
 
+    /**
+     * A value that is already message text and may contain formatting tags, such as a health
+     * level taken from {@code messages.yml}. Never wrap text a player can influence.
+     */
+    public record Trusted(String text) { }
+
+    public static Trusted trusted(String text) {
+        return new Trusted(text);
+    }
+
     private final Map<Message, String> overrides;
 
     private Messages(Map<Message, String> overrides) {
@@ -96,7 +106,9 @@ public final class Messages {
         }
         Map<String, String> values = new HashMap<>();
         for (int i = 0; i < pairs.length; i += 2) {
-            values.put(String.valueOf(pairs[i]), escapeTags(String.valueOf(pairs[i + 1])));
+            Object value = pairs[i + 1];
+            values.put(String.valueOf(pairs[i]),
+                    value instanceof Trusted t ? t.text() : escapeTags(String.valueOf(value)));
         }
         Matcher m = Message.placeholderPattern().matcher(raw(message));
         StringBuilder out = new StringBuilder();

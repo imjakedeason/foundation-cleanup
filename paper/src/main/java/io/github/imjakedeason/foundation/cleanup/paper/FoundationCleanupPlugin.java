@@ -151,7 +151,7 @@ public final class FoundationCleanupPlugin extends JavaPlugin {
         Message message = change.isRecovery() ? Message.ALERT_RECOVERED : Message.ALERT_WORSE;
         Component text = change.isRecovery()
                 ? component(message)
-                : component(message, "health", messages.health(change.to()));
+                : component(message, "health", Messages.trusted(messages.health(change.to())));
 
         getServer().getConsoleSender().sendMessage(text);
         for (Player player : getServer().getOnlinePlayers()) {

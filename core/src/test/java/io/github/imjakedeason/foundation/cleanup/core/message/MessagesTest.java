@@ -46,26 +46,34 @@ class MessagesTest {
 
     @Test
     void formatFillsPlaceholders() {
-        assertEquals("Cleanup in 30 seconds. Pick up anything you want to keep.",
+        assertEquals("<yellow>Cleanup in <white>30</white> seconds.</yellow> <gray>Pick up anything you want to keep.</gray>",
                 Messages.defaults().format(Message.SWEEP_WARNING, "seconds", 30));
     }
 
     @Test
     void missingValuesStayAsWritten() {
-        assertEquals("Kept 3: {reason}", Messages.defaults().format(Message.PREVIEW_KEPT, "count", 3));
+        assertTrue(Messages.defaults().format(Message.PREVIEW_KEPT, "count", 3).endsWith("<gray>{reason}</gray>"));
     }
 
     @Test
     void valuesCannotInjectTagsOrNewPlaceholders() {
         Messages messages = Messages.defaults();
 
-        assertEquals("Unknown world: \\<red>Hacked", messages.format(Message.ERROR_UNKNOWN_WORLD, "name", "<red>Hacked"));
-        assertEquals("Unknown world: {name}", messages.format(Message.ERROR_UNKNOWN_WORLD, "name", "{name}"));
+        assertEquals("<red>Unknown world: \\<red>Hacked</red>", messages.format(Message.ERROR_UNKNOWN_WORLD, "name", "<red>Hacked"));
+        assertEquals("<red>Unknown world: {name}</red>", messages.format(Message.ERROR_UNKNOWN_WORLD, "name", "{name}"));
+    }
+
+    @Test
+    void trustedValuesKeepTheirTags() {
+        Messages messages = Messages.defaults();
+
+        assertEquals("<gray>Server performance is now</gray> <green>healthy</green><gray>.</gray>",
+                messages.format(Message.ALERT_WORSE, "health", Messages.trusted(messages.health(Health.HEALTHY))));
     }
 
     @Test
     void valuesWithDollarAndBackslashAreInsertedLiterally() {
-        assertEquals("Unknown world: $1\\\\x", Messages.defaults().format(Message.ERROR_UNKNOWN_WORLD, "name", "$1\\x"));
+        assertEquals("<red>Unknown world: $1\\\\x</red>", Messages.defaults().format(Message.ERROR_UNKNOWN_WORLD, "name", "$1\\x"));
     }
 
     @Test

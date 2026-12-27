@@ -85,7 +85,7 @@ class CleanupServiceTest {
         public void log(LogLevel level, String message) { }
 
         boolean saw(String fragment) {
-            return broadcasts.stream().anyMatch(m -> m.contains(fragment));
+            return broadcasts.stream().anyMatch(m -> m.replaceAll("<[^>]*>", "").contains(fragment));
         }
     }
 

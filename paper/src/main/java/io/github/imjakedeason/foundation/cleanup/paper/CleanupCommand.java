@@ -3,14 +3,16 @@ package io.github.imjakedeason.foundation.cleanup.paper;
 import io.github.imjakedeason.foundation.cleanup.core.cleanup.CleanupPlan;
 import io.github.imjakedeason.foundation.cleanup.core.cleanup.ProtectionReason;
 import io.github.imjakedeason.foundation.cleanup.core.entity.EntityCategory;
+import io.github.imjakedeason.foundation.cleanup.core.message.EntityNames;
 import io.github.imjakedeason.foundation.cleanup.core.message.Message;
+import io.github.imjakedeason.foundation.cleanup.core.message.Messages;
 import io.github.imjakedeason.foundation.cleanup.core.monitoring.TickSample;
-import io.github.imjakedeason.foundation.cleanup.core.service.CleanupService;
 import io.github.imjakedeason.foundation.cleanup.core.service.CleanupService.WorldPlan;
+import io.github.imjakedeason.foundation.cleanup.core.service.CleanupService;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
-
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +22,8 @@ import java.util.Set;
 
 /** The {@code /cleanup} command. */
 final class CleanupCommand implements TabExecutor {
+    private static final int MAX_PREVIEW_ROWS = 10;
+
 
     private static final List<String> SUBCOMMANDS =
             List.of("help", "run", "preview", "status", "tps", "monitor", "reload", "version");
@@ -97,6 +101,8 @@ final class CleanupCommand implements TabExecutor {
         int count = CleanupPlan.combine(plans.stream().map(WorldPlan::plan).toList()).toRemove().size();
         if (count > 0) {
             plugin.send(sender, Message.RUN_STARTED, "count", count);
+        } else {
+            sendKept(sender, CleanupPlan.combine(plans.stream().map(WorldPlan::plan).toList()));
         }
     }
 
@@ -110,22 +116,39 @@ final class CleanupCommand implements TabExecutor {
             CleanupPlan plan = wp.plan();
             if (plan.isEmpty()) {
                 plugin.send(sender, Message.PREVIEW_NOTHING);
-            }
-            plan.removalsByType().forEach((type, count) ->
-                    plugin.send(sender, Message.PREVIEW_REMOVE, "count", count, "type", type));
-            for (ProtectionReason reason : ProtectionReason.values()) {
-                int count = plan.protectedCounts().getOrDefault(reason, 0);
-                if (count > 0) {
-                    plugin.send(sender, Message.PREVIEW_KEPT, "count", count,
-                            "reason", plugin.messages().reason(reason));
+            } else {
+                List<Map.Entry<String, Integer>> rows = new ArrayList<>(plan.removalsByType().entrySet());
+                rows.sort((a, b) -> {
+                    int byCount = Integer.compare(b.getValue(), a.getValue());
+                    return byCount != 0 ? byCount : a.getKey().compareTo(b.getKey());
+                });
+                for (int i = 0; i < Math.min(rows.size(), MAX_PREVIEW_ROWS); i++) {
+                    plugin.send(sender, Message.PREVIEW_REMOVE,
+                            "count", rows.get(i).getValue(), "type", EntityNames.pretty(rows.get(i).getKey()));
                 }
+                if (rows.size() > MAX_PREVIEW_ROWS) {
+                    plugin.send(sender, Message.PREVIEW_MORE, "count", rows.size() - MAX_PREVIEW_ROWS);
+                }
+                plugin.send(sender, Message.PREVIEW_TOTAL, "count", plan.toRemove().size());
             }
-            if (plan.tooYoung() > 0) {
-                plugin.send(sender, Message.PREVIEW_YOUNG, "count", plan.tooYoung());
+            sendKept(sender, plan);
+        }
+    }
+
+    /** Lists what a plan keeps and why. */
+    private void sendKept(CommandSender sender, CleanupPlan plan) {
+        for (ProtectionReason reason : ProtectionReason.values()) {
+            int count = plan.protectedCounts().getOrDefault(reason, 0);
+            if (count > 0) {
+                plugin.send(sender, Message.PREVIEW_KEPT, "count", count,
+                        "reason", plugin.messages().reason(reason));
             }
-            if (plan.excludedByType() > 0) {
-                plugin.send(sender, Message.PREVIEW_EXCLUDED, "count", plan.excludedByType());
-            }
+        }
+        if (plan.tooYoung() > 0) {
+            plugin.send(sender, Message.PREVIEW_YOUNG, "count", plan.tooYoung());
+        }
+        if (plan.excludedByType() > 0) {
+            plugin.send(sender, Message.PREVIEW_EXCLUDED, "count", plan.excludedByType());
         }
     }
 
@@ -151,8 +174,10 @@ final class CleanupCommand implements TabExecutor {
             plugin.send(sender, Message.MONITOR_COLLECTING);
             return;
         }
-        plugin.send(sender, Message.TPS_LINE,
-                "tps", String.format(Locale.ROOT, "%.1f", latest.get().tps()),
+        double tps = latest.get().tps();
+        Message line = tps >= 19.0 ? Message.TPS_LINE : tps >= 15.0 ? Message.TPS_LINE_WARN : Message.TPS_LINE_BAD;
+        plugin.send(sender, line,
+                "tps", String.format(Locale.ROOT, "%.1f", tps),
                 "mspt", String.format(Locale.ROOT, "%.1f", latest.get().mspt()));
     }
 
@@ -163,7 +188,7 @@ final class CleanupCommand implements TabExecutor {
         }
         plugin.monitoring().assessment(System.currentTimeMillis()).ifPresentOrElse(
                 a -> plugin.send(sender, Message.MONITOR_HEALTH,
-                        "health", plugin.messages().health(a.health()),
+                        "health", Messages.trusted(plugin.messages().health(a.health())),
                         "driver", plugin.messages().driver(a.driver())),
                 () -> plugin.send(sender, Message.MONITOR_COLLECTING));
     }
