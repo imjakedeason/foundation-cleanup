@@ -75,9 +75,14 @@ final class CleanupCommand implements TabExecutor {
 
     private void help(CommandSender sender) {
         plugin.send(sender, Message.HELP_HEADER);
-        for (String usage : List.of("run [items|xp|mobs|animals|all]", "preview [items|xp|mobs|animals|all]",
-                "status", "tps", "monitor", "reload", "version")) {
-            plugin.send(sender, Message.HELP_LINE, "command", usage);
+        Messages texts = plugin.messages();
+        String options = String.join(texts.raw(Message.HELP_SEPARATOR), CATEGORY_WORDS);
+        Messages.Trusted args = Messages.trusted(texts.format(Message.HELP_ARGS, "options", Messages.trusted(options)));
+        for (String name : List.of("run", "preview")) {
+            plugin.send(sender, Message.HELP_LINE_ARGS, "command", name, "args", args);
+        }
+        for (String name : List.of("status", "tps", "monitor", "reload", "version")) {
+            plugin.send(sender, Message.HELP_LINE, "command", name);
         }
     }
 
