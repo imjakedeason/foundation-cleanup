@@ -10,6 +10,7 @@ import io.github.imjakedeason.foundation.cleanup.core.monitoring.TickSample;
 import io.github.imjakedeason.foundation.cleanup.core.port.Clock;
 import io.github.imjakedeason.foundation.cleanup.core.port.Messenger;
 import io.github.imjakedeason.foundation.cleanup.core.service.CleanupService;
+import io.github.imjakedeason.foundation.cleanup.core.service.DiagnosticsService;
 import io.github.imjakedeason.foundation.cleanup.core.service.MonitoringService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -34,6 +35,8 @@ public final class FoundationCleanupPlugin extends JavaPlugin {
     private Messages messages = Messages.defaults();
     private CleanupService cleanup;
     private boolean cleanupEnabled = true;
+    private boolean diagnosticsEnabled = true;
+    private DiagnosticsService diagnostics;
     private MonitoringService monitoring;
     private BukkitTask tickTask;
     private long tickCounter;
@@ -51,6 +54,7 @@ public final class FoundationCleanupPlugin extends JavaPlugin {
                 () -> Bukkit.getWorlds().stream().map(PaperWorldView::new).toList(),
                 messenger, Clock.system(), config, messages);
         monitoring = new MonitoringService(config.monitoring());
+        diagnostics = new DiagnosticsService(() -> Bukkit.getWorlds().stream().map(PaperWorldView::new).toList());
 
         PluginCommand command = Objects.requireNonNull(getCommand("cleanup"), "cleanup command missing from plugin.yml");
         CleanupCommand handler = new CleanupCommand(this);
@@ -92,11 +96,20 @@ public final class FoundationCleanupPlugin extends JavaPlugin {
         }
         lastIssueCount = problems.size();
         cleanupEnabled = config.config().cleanup().enabled();
+        diagnosticsEnabled = config.config().diagnosticsEnabled();
         return config.config();
     }
 
     boolean configEnabled() {
         return cleanupEnabled;
+    }
+
+    boolean diagnosticsEnabled() {
+        return diagnosticsEnabled;
+    }
+
+    DiagnosticsService diagnostics() {
+        return diagnostics;
     }
 
     CleanupService cleanup() {

@@ -1,6 +1,7 @@
 package io.github.imjakedeason.foundation.cleanup.paper;
 
 import io.github.imjakedeason.foundation.cleanup.core.cleanup.CleanupPlan;
+import io.github.imjakedeason.foundation.cleanup.core.diagnostics.DiagnosticReport;
 import io.github.imjakedeason.foundation.cleanup.core.cleanup.ProtectionReason;
 import io.github.imjakedeason.foundation.cleanup.core.entity.EntityCategory;
 import io.github.imjakedeason.foundation.cleanup.core.message.EntityNames;
@@ -9,6 +10,7 @@ import io.github.imjakedeason.foundation.cleanup.core.message.Messages;
 import io.github.imjakedeason.foundation.cleanup.core.monitoring.TickSample;
 import io.github.imjakedeason.foundation.cleanup.core.service.CleanupService.WorldPlan;
 import io.github.imjakedeason.foundation.cleanup.core.service.CleanupService;
+import io.github.imjakedeason.foundation.cleanup.core.service.DiagnosticsService;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -26,7 +28,8 @@ final class CleanupCommand implements TabExecutor {
 
 
     private static final List<String> SUBCOMMANDS =
-            List.of("help", "run", "preview", "status", "tps", "monitor", "reload", "version");
+            List.of("help", "run", "preview", "diagnose", "status", "tps", "monitor", "reload", "version");
+    private static final List<String> DIAGNOSE_VIEWS = List.of("chunks", "hoppers");
     private static final List<String> CATEGORY_WORDS = List.of("items", "xp", "mobs", "animals", "all");
 
     private final FoundationCleanupPlugin plugin;
@@ -49,6 +52,7 @@ final class CleanupCommand implements TabExecutor {
         switch (sub) {
             case "run" -> run(sender, argument);
             case "preview" -> preview(sender, argument);
+            case "diagnose" -> diagnose(sender, args);
             case "status" -> status(sender);
             case "tps" -> tps(sender);
             case "monitor" -> monitor(sender);
@@ -70,6 +74,15 @@ final class CleanupCommand implements TabExecutor {
         if (args.length == 2 && (args[0].equalsIgnoreCase("run") || args[0].equalsIgnoreCase("preview"))) {
             return CATEGORY_WORDS.stream().filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
         }
+        if (args.length == 2 && args[0].equalsIgnoreCase("diagnose")) {
+            List<String> options = new ArrayList<>(DIAGNOSE_VIEWS);
+            options.addAll(plugin.diagnostics().worldNames());
+            return options.stream().filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("diagnose") && DIAGNOSE_VIEWS.contains(args[1].toLowerCase(Locale.ROOT))) {
+            return plugin.diagnostics().worldNames().stream()
+                    .filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
+        }
         return List.of();
     }
 
@@ -81,8 +94,87 @@ final class CleanupCommand implements TabExecutor {
         for (String name : List.of("run", "preview")) {
             plugin.send(sender, Message.HELP_LINE_ARGS, "command", name, "args", args);
         }
+        Messages.Trusted viewArgs = Messages.trusted(texts.format(Message.HELP_ARGS, "options",
+                Messages.trusted(String.join(texts.raw(Message.HELP_SEPARATOR), DIAGNOSE_VIEWS))));
+        plugin.send(sender, Message.HELP_LINE_ARGS, "command", "diagnose", "args", viewArgs);
         for (String name : List.of("status", "tps", "monitor", "reload", "version")) {
             plugin.send(sender, Message.HELP_LINE, "command", name);
+        }
+    }
+
+    private void diagnose(CommandSender sender, String[] args) {
+        if (!plugin.diagnosticsEnabled()) {
+            plugin.send(sender, Message.DIAG_DISABLED);
+            return;
+        }
+        String view = "summary";
+        String worldName = null;
+        if (args.length > 1) {
+            String first = args[1].toLowerCase(Locale.ROOT);
+            if (DIAGNOSE_VIEWS.contains(first)) {
+                view = first;
+                worldName = args.length > 2 ? args[2] : null;
+            } else {
+                worldName = args[1];
+            }
+        }
+        List<DiagnosticReport> reports = plugin.diagnostics().reports(worldName);
+        if (reports.isEmpty()) {
+            plugin.send(sender, Message.ERROR_UNKNOWN_WORLD, "name", worldName == null ? "-" : worldName);
+            return;
+        }
+        for (DiagnosticReport report : reports) {
+            plugin.send(sender, Message.DIAG_HEADER, "world", report.world());
+            if (report.isEmpty()) {
+                plugin.send(sender, Message.DIAG_EMPTY);
+                continue;
+            }
+            switch (view) {
+                case "chunks" -> sendChunks(sender, report, DiagnosticsService.TOP_N);
+                case "hoppers" -> sendHoppers(sender, report, DiagnosticsService.TOP_N);
+                default -> {
+                    plugin.send(sender, Message.DIAG_TOTALS,
+                            "count", report.totalEntities(),
+                            "items", report.count(EntityCategory.ITEM),
+                            "xp", report.count(EntityCategory.XP_ORB),
+                            "hostile", report.count(EntityCategory.HOSTILE),
+                            "animals", report.count(EntityCategory.PASSIVE),
+                            "other", report.count(EntityCategory.OTHER));
+                    if (!report.topTypes().isEmpty()) {
+                        plugin.send(sender, Message.DIAG_TYPES_TITLE);
+                        for (DiagnosticReport.TypeCount t : report.topTypes().subList(0, Math.min(5, report.topTypes().size()))) {
+                            plugin.send(sender, Message.DIAG_TYPE_ROW,
+                                    "count", t.count(), "type", EntityNames.pretty(t.typeKey()));
+                        }
+                    }
+                    sendChunks(sender, report, 3);
+                    sendHoppers(sender, report, 3);
+                }
+            }
+        }
+    }
+
+    private void sendChunks(CommandSender sender, DiagnosticReport report, int rows) {
+        if (report.busiestChunks().isEmpty()) {
+            return;
+        }
+        plugin.send(sender, Message.DIAG_CHUNKS_TITLE);
+        for (DiagnosticReport.ChunkHotspot c : report.busiestChunks().subList(0, Math.min(rows, report.busiestChunks().size()))) {
+            plugin.send(sender, Message.DIAG_CHUNK_ROW, "count", c.count(),
+                    "x", c.pos().centerBlockX(), "z", c.pos().centerBlockZ(),
+                    "type", EntityNames.pretty(c.topType()));
+        }
+    }
+
+    private void sendHoppers(CommandSender sender, DiagnosticReport report, int rows) {
+        if (report.totalHoppers() == 0) {
+            return;
+        }
+        plugin.send(sender, Message.DIAG_HOPPER_TOTAL, "count", report.totalHoppers());
+        plugin.send(sender, Message.DIAG_HOPPERS_TITLE);
+        for (DiagnosticReport.ChunkCount c : report.hopperChunks().subList(0, Math.min(rows, report.hopperChunks().size()))) {
+            plugin.send(sender, Message.DIAG_HOPPER_ROW, "count", c.count(),
+                    "x", c.pos().centerBlockX(), "z", c.pos().centerBlockZ());
         }
     }
 

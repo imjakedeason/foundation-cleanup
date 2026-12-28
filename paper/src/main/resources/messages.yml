@@ -27,6 +27,18 @@ help:
   line-args: '<yellow>/cleanup {command}</yellow> {args}'
   args: '<gray>[</gray><white>{options}</white><gray>]</gray>'
   separator: ' <aqua>|</aqua> '
+diagnose:
+  header: '<aqua><bold>Diagnostics</bold></aqua> <aqua>-</aqua> <white>{world}</white>'
+  totals: '<white>{count}</white> <gray>entities:</gray> <white>{items}</white> <gray>items,</gray> <white>{xp}</white> <gray>xp orbs,</gray> <white>{hostile}</white> <gray>hostile,</gray> <white>{animals}</white> <gray>animals,</gray> <white>{other}</white> <gray>other</gray>'
+  types-title: '<gray>Most common:</gray>'
+  type-row: '  <white>{count}</white> <aqua>x</aqua> <gray>{type}</gray>'
+  chunks-title: '<gray>Busiest chunks (block x, z):</gray>'
+  chunk-row: '  <white>{count}</white> <gray>entities near</gray> <white>{x}, {z}</white> <aqua>-</aqua> <gray>mostly {type}</gray>'
+  hoppers-title: '<gray>Chunks with the most hoppers (block x, z):</gray>'
+  hopper-row: '  <white>{count}</white> <gray>hoppers near</gray> <white>{x}, {z}</white>'
+  hopper-total: '<white>{count}</white> <gray>hoppers in loaded chunks.</gray>'
+  empty: '<green>Nothing to report.</green>'
+  disabled: '<yellow>Diagnostics are turned off in config.yml.</yellow>'
 status:
   next: '<gray>Next cleanup in</gray> <white>{seconds}</white> <gray>seconds.</gray>'
   last: '<gray>Last cleanup removed</gray> <white>{removed}</white> <gray>and kept</gray> <white>{kept}</white><gray>.</gray>'

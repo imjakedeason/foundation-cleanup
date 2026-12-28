@@ -21,6 +21,8 @@ permissions:
     description: Run a cleanup now
   foundation.cleanup.preview:
     description: Preview what a cleanup would remove
+  foundation.cleanup.diagnose:
+    description: See which chunks and entity types cause lag
   foundation.cleanup.status:
     description: See cleanup timing and the last result
   foundation.cleanup.tps:
