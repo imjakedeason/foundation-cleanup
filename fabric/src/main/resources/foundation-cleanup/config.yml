@@ -1,0 +1,59 @@
+# Foundation: Cleanup configuration.
+# Invalid values are reported in the console and replaced by the defaults shown here.
+config-version: 1
+
+cleanup:
+  # Run scheduled cleanups.
+  enabled: true
+  # Seconds between cleanups.
+  interval-seconds: 300
+  # Warn players this many seconds before a cleanup. Each value must be below interval-seconds.
+  warnings-seconds: [30, 10]
+  # Plan and report cleanups without removing anything.
+  dry-run: false
+  # What a cleanup may remove: items, xp, hostile, passive, other.
+  categories: [items]
+  # Entity types that are never removed, for example [villager, minecraft:iron_golem].
+  # The Ender Dragon and the Wither are never removed, whatever is listed here.
+  excluded-types: [villager, wandering_trader]
+  # Dropped items younger than this are kept.
+  item-min-age-seconds: 300
+  # Animals are only removed from chunks holding more than this many, and only the excess.
+  # Farms below the limit are left alone. 0 removes every eligible animal.
+  passive-chunk-limit: 30
+  # Most milliseconds one tick may spend removing entities (1-50).
+  tick-budget-ms: 5
+
+protection:
+  # Items a player dropped are kept for this long.
+  player-drop-grace-seconds: 30
+  # Keep entities with a custom name.
+  named: true
+  # Keep tamed pets.
+  tamed: true
+  # Keep leashed entities.
+  leashed: true
+  # Keep entities carrying a passenger.
+  ridden: true
+  # Keep entities holding or wearing items.
+  carrying-items: true
+
+diagnostics:
+  enabled: true
+
+monitoring:
+  enabled: true
+  # How long readings are kept in memory.
+  history-minutes: 60
+  # Milliseconds per tick. A tick has 50 ms at 20 TPS.
+  health:
+    avg-degraded-mspt: 40
+    avg-critical-mspt: 50
+    p95-degraded-mspt: 50
+    p95-critical-mspt: 100
+    # Readings needed before health is rated.
+    min-samples: 10
+  alerts:
+    enabled: true
+    # A level must hold this long before admins are alerted.
+    sustain-seconds: 60

@@ -27,3 +27,10 @@ jobs:
           name: foundation-cleanup-paper
           path: paper/build/libs/foundation-cleanup-paper-*.jar
           if-no-files-found: error
+
+      - name: Upload Fabric mod jar
+        uses: actions/upload-artifact@v5
+        with:
+          name: foundation-cleanup-fabric
+          path: fabric/build/libs/foundation-cleanup-fabric-*.jar
+          if-no-files-found: error

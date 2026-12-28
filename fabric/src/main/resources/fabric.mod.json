@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "foundation-cleanup",
+  "version": "${version}",
+  "name": "Foundation: Cleanup",
+  "description": "Removes lag sources from your world: scheduled cleanup, protection rules and performance monitoring. Works in singleplayer and on servers.",
+  "authors": ["imjakedeason"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["io.github.imjakedeason.foundation.cleanup.fabric.FoundationCleanupMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

@@ -14,7 +14,8 @@ cleanup:
   # What a cleanup may remove: items, xp, hostile, passive, other.
   categories: [items]
   # Entity types that are never removed, for example [villager, minecraft:iron_golem].
-  excluded-types: []
+  # The Ender Dragon and the Wither are never removed, whatever is listed here.
+  excluded-types: [villager, wandering_trader]
   # Dropped items younger than this are kept.
   item-min-age-seconds: 300
   # Animals are only removed from chunks holding more than this many, and only the excess.

@@ -8,6 +8,7 @@ import org.bukkit.entity.Animals;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
@@ -22,7 +23,7 @@ import java.util.Optional;
 
 /**
  * Converts Bukkit entities into {@code core} snapshots. Only dropped items, experience orbs
- * and living mobs are candidates; players, armor stands, vehicles, frames and projectiles
+ * and living mobs are candidates; players, armor stands, the two bosses, vehicles, frames and projectiles
  * are never offered for removal.
  */
 final class EntityMapper {
@@ -51,7 +52,8 @@ final class EntityMapper {
     }
 
     private static EntityCategory categoryOf(Entity entity) {
-        if (entity instanceof Player || entity instanceof ArmorStand) {
+        if (entity instanceof Player || entity instanceof ArmorStand
+                || entity.getType() == EntityType.ENDER_DRAGON || entity.getType() == EntityType.WITHER) {
             return null;
         }
         if (entity instanceof Item) {
